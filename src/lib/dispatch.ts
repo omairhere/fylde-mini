@@ -15,11 +15,37 @@
  *
  * You may not add new npm dependencies for this part.
  */
+const CUTOFF_HOUR = 12;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const londonClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
 export function nextDispatchDate(
   approvedAt: Date,
   closures: string[] = [],
 ): string {
-  void approvedAt;
-  void closures;
-  throw new Error("Not implemented");
+  const parts = Object.fromEntries(
+    londonClock.formatToParts(approvedAt).map((p) => [p.type, p.value]),
+  );
+
+  // From here on we only move between calendar dates. Holding the London date
+  // at UTC midnight means clock changes can't shift it.
+  const date = new Date(`${parts.year}-${parts.month}-${parts.day}T00:00:00Z`);
+  const isoDate = () => date.toISOString().slice(0, 10);
+  const nextDay = () => date.setTime(date.getTime() + DAY_MS);
+
+  if (Number(parts.hour) >= CUTOFF_HOUR) nextDay();
+
+  const closed = new Set(closures);
+  const isWeekend = () => date.getUTCDay() === 0 || date.getUTCDay() === 6;
+  while (isWeekend() || closed.has(isoDate())) nextDay();
+
+  return isoDate();
 }
