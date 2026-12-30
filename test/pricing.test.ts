@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { db, resetDb } from "../src/db";
-import { computeTotals, isPriceLockActive, lastSinglePenDispatch  } from "../src/lib/pricing";
+import { computeTotals, isPriceLockActive, lastSinglePenDispatch } from "../src/lib/pricing";
 import type { Order } from "../src/types";
 
 const DAY = 24 * 60 * 60 * 1000;
