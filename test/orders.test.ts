@@ -22,3 +22,11 @@ describe("order privacy", () => {
         expect(other.status).toBe(404);
     });
 });
+
+describe("quantity validation", () => {
+    it.each([0, -1, 1.5])("rejects quantity %s", async (quantity) => {
+        const res = await placeOrder("u_alice", [{ productId: 1, quantity }]);
+        expect(res.status).toBe(400);
+        expect(db.orders).toHaveLength(0);
+    });
+});
