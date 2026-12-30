@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db, resetDb } from "../src/db";
-import { computeTotals, isPriceLockActive } from "../src/lib/pricing";
+import { computeTotals, isPriceLockActive, lastSinglePenDispatch  } from "../src/lib/pricing";
+import type { Order } from "../src/types";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date("2027-01-20T10:00:00Z");
@@ -79,5 +80,31 @@ describe("isPriceLockActive: boundary", () => {
   });
   it("is off at exactly 25 days", () => {
     expect(isPriceLockActive(new Date(now.getTime() - 25 * DAY), now)).toBe(false);
+  });
+});
+
+describe("lastSinglePenDispatch", () => {
+  const order = (id: number, productId: number, dispatchedAt: string): Order => ({
+    id,
+    userId: "u_alice",
+    status: "dispatched",
+    lines: [{ productId, quantity: 1, unitPrice: "149.00" }],
+    subtotal: "149.00",
+    vat: "0.00",
+    delivery: "4.99",
+    total: "153.99",
+    createdAt: new Date(dispatchedAt),
+    dispatchedAt: new Date(dispatchedAt),
+    paymentId: `pay_${id}`,
+  });
+
+  it("returns the latest single-pen dispatch, ignoring other products", () => {
+    resetDb();
+    const orders = [
+      order(1, 1, "2026-10-01T10:00:00Z"),
+      order(2, 2, "2026-12-01T10:00:00Z"),
+      order(3, 3, "2026-12-20T10:00:00Z"), // vitamins: must not count
+    ];
+    expect(lastSinglePenDispatch(orders, db.products)).toEqual(new Date("2026-12-01T10:00:00Z"));
   });
 });
