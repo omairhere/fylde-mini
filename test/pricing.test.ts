@@ -45,3 +45,15 @@ describe("computeTotals", () => {
     expect(t.total).toBe("16.99");
   });
 });
+
+describe("computeTotals: total", () => {
+  it("adds delivery as a number and keeps 2 decimals", () => {
+    resetDb();
+    const t = computeTotals(
+      [{ productId: 4, quantity: 1, unitPrice: "3.50" }],
+      db.products,
+      "4.99",
+    );
+    expect(t.total).toBe("8.49");
+  });
+});
