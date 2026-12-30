@@ -57,3 +57,18 @@ describe("computeTotals: total", () => {
     expect(t.total).toBe("8.49");
   });
 });
+
+describe("computeTotals: mixed basket", () => {
+  it("takes VAT only from the 20% lines and never adds it to the total", () => {
+    resetDb();
+    const t = computeTotals(
+      [
+        { productId: 1, quantity: 1, unitPrice: "149.00" },
+        { productId: 3, quantity: 2, unitPrice: "12.00" },
+      ],
+      db.products,
+      "4.99",
+    );
+    expect(t).toEqual({ subtotal: "173.00", vat: "4.00", delivery: "4.99", total: "177.99" });
+  });
+});
