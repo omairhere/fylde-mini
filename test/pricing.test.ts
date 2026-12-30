@@ -72,3 +72,12 @@ describe("computeTotals: mixed basket", () => {
     expect(t).toEqual({ subtotal: "173.00", vat: "4.00", delivery: "4.99", total: "177.99" });
   });
 });
+
+describe("isPriceLockActive: boundary", () => {
+  it("is on 1ms before 25 days", () => {
+    expect(isPriceLockActive(new Date(now.getTime() - 25 * DAY + 1), now)).toBe(true);
+  });
+  it("is off at exactly 25 days", () => {
+    expect(isPriceLockActive(new Date(now.getTime() - 25 * DAY), now)).toBe(false);
+  });
+});
