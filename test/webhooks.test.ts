@@ -39,3 +39,14 @@ describe("repeated payment webhooks", () => {
         expect(db.orders[0]!.status).toBe("dispatched");
     });
 });
+
+describe("referral reward", () => {
+    it("is not paid again for the friend's second order", async () => {
+        await placeOrder("u_bob");
+        await pay(1);
+        await placeOrder("u_bob");
+        await pay(2);
+
+        expect(aliceCredit()).toBe("5.00");
+    });
+});

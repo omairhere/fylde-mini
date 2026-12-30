@@ -118,11 +118,15 @@ app.post("/webhooks/payment", async (c) => {
 
   // Only a pending order can become paid, so repeated deliveries do nothing.
   if (parsed.data.status === "paid" && order.status === "pending") {
+    // Check before marking this order, so it doesn't count itself.
+    const isFirstPaidOrder = !db.orders.some(
+      (o) => o.userId === order.userId && o.paymentId !== null,
+    );
     order.status = "paid";
     order.paymentId = parsed.data.paymentId;
 
     const customer = db.users.find((u) => u.id === order.userId);
-    if (customer?.referredBy) {
+    if (isFirstPaidOrder && customer?.referredBy) {
       const referrer = db.users.find((u) => u.id === customer.referredBy);
       if (referrer) {
         referrer.credit = (Number(referrer.credit) + REFERRAL_REWARD).toFixed(2);
